@@ -628,32 +628,23 @@ def logsumexp(da, dims=None, *, b=True, return_sign=False, **kwargs):
         out_dims = [[]]
 
     b_dims = []
-    b_dims_to_keep = []
     if isinstance(b, xr.DataArray):
-        b_dims_to_keep = [d for d in b.dims if d in da.dims and d not in core_dims]
-        b_dims = [d for d in b.dims if d in core_dims]
-        out_dims[0].extend(b_dims_to_keep)
+        # SciPy broadcasts by position. Give both inputs the same ordered core
+        # dimensions, even when the weights vary along only some of them.
+        missing_dims = {d: da.sizes[d] for d in core_dims if d not in b.dims}
+        if missing_dims:
+            b = b.expand_dims(missing_dims)
+        b_dims = core_dims
 
-    try:
-        return xr.apply_ufunc(
-            lambda a, b, **kwargs: special.logsumexp(a, b=b, **kwargs),
-            da,
-            b,
-            input_core_dims=[b_dims_to_keep + core_dims, b_dims_to_keep + b_dims],
-            output_core_dims=out_dims,
-            kwargs={"return_sign": return_sign, "axis": axis},
-            **kwargs,
-        )
-    except ValueError:
-        out_dims[0] = []
-        return xr.apply_ufunc(
-            lambda a, b, **kwargs: special.logsumexp(a, b=b, **kwargs),
-            *xr.broadcast(da, b),
-            input_core_dims=[core_dims, core_dims],
-            output_core_dims=out_dims,
-            kwargs={"return_sign": return_sign, "axis": axis},
-            **kwargs,
-        )
+    return xr.apply_ufunc(
+        lambda a, b, **kwargs: special.logsumexp(a, b=b, **kwargs),
+        da,
+        b,
+        input_core_dims=[core_dims, b_dims],
+        output_core_dims=out_dims,
+        kwargs={"return_sign": return_sign, "axis": axis},
+        **kwargs,
+    )
 
 
 def median_abs_deviation(da, dims=None, *, center=None, scale=1, nan_policy=None, **kwargs):

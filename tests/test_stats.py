@@ -292,6 +292,29 @@ def test_logsumexp_b(data):
     assert_allclose(out.sel(chain=1), out2)
 
 
+@pytest.mark.parametrize("dims", [["chain", "draw"], ("draw", "chain")])
+def test_logsumexp_weights_by_dimension(dims):
+    # Equal axis lengths let positional broadcasting pick the wrong dimension silently.
+    values = xr.DataArray([[1.0, 2.0], [4.0, 8.0]], dims=["chain", "draw"])
+    weights = xr.DataArray([1.0, 3.0], dims="chain")
+    result = logsumexp(np.log(values), dims=dims, b=weights)
+    assert_allclose(result, np.log((values * weights).sum(dims)))
+
+
+def test_logsumexp_transposed_weights():
+    values = xr.DataArray(
+        np.arange(1.0, 9.0).reshape(2, 2, 2),
+        dims=["team", "chain", "draw"],
+        coords={"team": ["home", "away"]},
+    )
+    weights = xr.DataArray([[1.0, 2.0], [-5.0, 1.0]], dims=["draw", "chain"])
+    dims = ["chain", "draw"]
+    result, sign = logsumexp(np.log(values), dims=dims, b=weights, return_sign=True)
+    expected = (values * weights).sum(dims)
+    assert_allclose(result, np.log(abs(expected)))
+    assert_allclose(sign, np.sign(expected))
+
+
 def test_mad_da_scale(data):
     s_da = xr.DataArray([1, 2, 1, 1], dims=["chain"], coords={"chain": data.chain})
     out = median_abs_deviation(data["mu"], dims="draw", scale=s_da)
