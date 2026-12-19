@@ -11,16 +11,16 @@ __all__ = ["histogram", "searchsorted", "ecdf"]
 
 @numba.guvectorize(
     [
-        "void(uint8[:], uint8[:], uint8[:])",
-        "void(uint16[:], uint16[:], uint16[:])",
-        "void(uint32[:], uint32[:], uint32[:])",
-        "void(uint64[:], uint64[:], uint64[:])",
-        "void(int8[:], int8[:], int8[:])",
-        "void(int16[:], int16[:], int16[:])",
-        "void(int32[:], int32[:], int32[:])",
+        "void(uint8[:], uint8[:], int64[:])",
+        "void(uint16[:], uint16[:], int64[:])",
+        "void(uint32[:], uint32[:], int64[:])",
+        "void(uint64[:], uint64[:], int64[:])",
+        "void(int8[:], int8[:], int64[:])",
+        "void(int16[:], int16[:], int64[:])",
+        "void(int32[:], int32[:], int64[:])",
         "void(int64[:], int64[:], int64[:])",
-        "void(float32[:], float32[:], float32[:])",
-        "void(float64[:], float64[:], float64[:])",
+        "void(float32[:], float32[:], int64[:])",
+        "void(float64[:], float64[:], int64[:])",
     ],
     "(n),(m)->(m)",
     cache=True,
@@ -40,7 +40,6 @@ def hist_ufunc(data, bin_edges, res):  # pragma: no cover
     # coverage doesn't seem to recognize that we do call this functions, and I assume
     # it happens with all guvectorized functions, so skipping them from coverage
     # Note: it would be nice to add something to tox.ini about *auto* skipping if guvectorized
-    # TODO: check signatures
     m = len(bin_edges)
     res[:] = 0
     aux, _ = np.histogram(data, bins=bin_edges)
@@ -130,16 +129,16 @@ def histogram(da, dims, bins=None, density=False, **kwargs):
 
 @numba.guvectorize(
     [
-        "void(uint8[:], uint8[:], uint8[:])",
-        "void(uint16[:], uint16[:], uint16[:])",
-        "void(uint32[:], uint32[:], uint32[:])",
-        "void(uint64[:], uint64[:], uint64[:])",
-        "void(int8[:], int8[:], int8[:])",
-        "void(int16[:], int16[:], int16[:])",
-        "void(int32[:], int32[:], int32[:])",
+        "void(uint8[:], uint8[:], int64[:])",
+        "void(uint16[:], uint16[:], int64[:])",
+        "void(uint32[:], uint32[:], int64[:])",
+        "void(uint64[:], uint64[:], int64[:])",
+        "void(int8[:], int8[:], int64[:])",
+        "void(int16[:], int16[:], int64[:])",
+        "void(int32[:], int32[:], int64[:])",
         "void(int64[:], int64[:], int64[:])",
-        "void(float32[:], float32[:], float32[:])",
-        "void(float64[:], float64[:], float64[:])",
+        "void(float32[:], float32[:], int64[:])",
+        "void(float64[:], float64[:], int64[:])",
     ],
     "(n),(m)->(m)",
     cache=True,
