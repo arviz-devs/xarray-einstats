@@ -1005,7 +1005,7 @@ def solve(da, db, dims=None, **kwargs):
 
         b = matrices.std("dim2")  # dims (batch, experiment, dim)
         y2 = solve(matrices, b, dims=("dim", "dim2"))  # dims (batch, experiment, dim2)
-        np.allclose(b, xr.dot(matrices, y2, dims="dim2"))
+        np.allclose(b, xr.dot(matrices, y2, dim="dim2"))
 
     """
     if dims is None:
