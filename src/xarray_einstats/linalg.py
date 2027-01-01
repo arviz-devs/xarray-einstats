@@ -947,6 +947,10 @@ def diagonal(da, dims=None, *, offset=0, **kwargs):
     """
     if dims is None:
         dims = _attempt_default_dims("diagonal", da.dims)
+    # In a tall matrix the main diagonal has one entry per column.
+    # Slice the labeled axis before reusing its name.
+    if offset == 0 and da.sizes[dims[0]] > da.sizes[dims[1]]:
+        da = da.isel({dims[0]: slice(da.sizes[dims[1]])})
     diagonal_kwargs = {"offset": offset, "axis1": -2, "axis2": -1}
     out_dims = [dims[0] if offset == 0 else "diag_id"]
     return xr.apply_ufunc(
