@@ -301,3 +301,11 @@ def test_mad_da_scale(data):
     assert_dims_not_in_da(out, ["draw"])
     assert_allclose(out.sel(chain=0), out1)
     assert_allclose(out.sel(chain=1), out2)
+
+
+def test_multivariate_normal_logpdf_rotated_covariance():
+    cov = xr.DataArray([[4.0, 1.0, 2.0], [1.0, 3.0, 0.0], [2.0, 0.0, 5.0]], dims=("i", "j"))
+    x = xr.DataArray([1.0, -2.0, 3.0], dims="i")
+    rv = multivariate_normal(xr.zeros_like(x), cov, dims=("i", "j"))
+    expected = stats.multivariate_normal.logpdf(x.values, cov=cov.values)
+    np.testing.assert_allclose(rv.logpdf(x), expected)

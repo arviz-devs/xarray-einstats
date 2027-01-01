@@ -447,9 +447,9 @@ class multivariate_normal:  # pylint: disable=invalid-name
         k = len(mean[dim1])
         vals, vecs = eigh(cov, dims=dims)
         logdet_cov = np.log(vals).sum(dim=dim2)
-        u_mat = vecs * np.sqrt(1.0 / vals.rename({dim2: dim1}))
-        x_mu = x - mean
-        maha = np.square(xr.dot(x_mu.rename({dim1: dim2}), u_mat, dim=dim2)).sum(dim=dim1)
+        # Eigenvectors are columns. Standardize in the eigenbasis.
+        projected = xr.dot(x - mean, vecs, dim=dim1)
+        maha = np.square(projected / np.sqrt(vals)).sum(dim=dim2)
         return -0.5 * (k * np.log(2 * np.pi) + maha + logdet_cov)
 
     def pdf(self, x, mean=None, cov=None, dims=None):
