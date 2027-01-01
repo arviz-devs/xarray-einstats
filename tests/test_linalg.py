@@ -356,6 +356,18 @@ class TestWrappers:
         y = solve(a, b, dims=("dim", "dim2", "batch"))
         assert_allclose(b, xr.dot(a, y, dim="dim2").transpose(*b.dims), atol=1e-14)
 
+    @pytest.mark.parametrize("shape", [(4, 2), (2, 4), (3, 3)])
+    def test_diagonal_rectangular(self, shape):
+        rows, cols = shape
+        data = np.arange(rows * cols).reshape(shape)
+        row = np.arange(rows) + 10
+        matrix = xr.DataArray(data, dims=("row", "col"), coords={"row": row})
+        actual = diagonal(matrix, dims=("row", "col"))
+        expected = xr.DataArray(
+            np.diagonal(data), dims="row", coords={"row": row[: min(shape)]}
+        )
+        assert_equal(actual, expected)
+
     def test_diagonal(self, matrices):
         idx = xr.DataArray(np.arange(len(matrices["dim"])), dims="pointwise_sel")
         diag = diagonal(matrices, dims=("dim", "dim2"))
